@@ -10,8 +10,8 @@ This repository shares methods, prompts, and code for reconstructing a space wit
 | --- | --- |
 | Prompts, code, and original documentation | Published in Git under PolyForm-Noncommercial-1.0.0. |
 | Case previews in `docs/assets/` | Authorized for public sharing so readers can see the modeling results; see the material licensing scope below. |
-| Final models and video | The reviewed public copies are available through Git LFS; see [case files](releases.en.md) for files and download instructions. |
-| `data/` | Authorized original case inputs through Git LFS; see the [data guide](../data/README.md). Other users’ private exports remain excluded unless explicitly authorized and reviewed for publication. |
+| Final models and video | The reviewed public copies are available through Google Drive; see [case files](releases.en.md) for files and download instructions. |
+| `data/` | Authorized original case inputs through Google Drive; see the [data guide](../data/README.md). Other users’ private exports remain excluded unless explicitly authorized and reviewed for publication. |
 | `output/` and `research/` | Local models, intermediate files, analysis records, and logs; not committed to Git. Public content is selected and prepared separately. |
 | Virtual environments, caches, and credential files | Kept locally and not committed to Git. |
 

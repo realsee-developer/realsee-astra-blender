@@ -13,7 +13,7 @@
 ## 从这里开始
 
 1. 安装 [Blender](https://www.blender.org/download/)，准备能读取本地文件、执行命令的 Astra 会话。本案例使用 Codex 与 Blender 5.2.1 LTS。
-2. 通过 Git LFS 将[案例原始资料](data/README.zh-CN.md)下载到 `data/`，或使用自己的 Realsee 模型与贴图、点云、全景图、CAD 等资料。保留原始目录结构，不覆盖已公开的案例文件。
+2. 通过 Google Drive 将[案例原始资料](data/README.zh-CN.md)下载到 `data/`，或使用自己的 Realsee 模型与贴图、点云、全景图、CAD 等资料。保留原始目录结构，不覆盖已公开的案例文件。
 3. 在 Codex 中打开这个项目，把[快速提示词](prompts/quickstart.zh.md)发给 Astra。
 4. 先看整体空间预览，再提出修改意见；完成的工程保存到 `output/reconstruction_native.blend`。
 
@@ -21,13 +21,9 @@
 
 ## 下载案例原始资料
 
-案例包含 396 个原始文件，共 6,079,895,800 字节（约 5.66 GiB），不含 `.DS_Store`。安装 [Git LFS](https://git-lfs.com/) 后，可以仅下载原始资料：
+案例包含 396 个原始文件，共 6,079,895,800 字节（约 5.66 GiB），不含 `.DS_Store`。先克隆本仓库或解压[项目代码 ZIP](https://github.com/realsee-developer/realsee-astra-blender/archive/refs/heads/main.zip)。打开 [Google Drive 原始资料文件夹](https://drive.google.com/drive/folders/1AHX8_XIdZ0X1Z1Ql3zusujL-4w3PJvfG)，下载全部资料或所需的子目录，解压到项目的 `data/` 下并保留原目录结构。
 
-```sh
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/realsee-developer/realsee-astra-blender.git
-cd realsee-astra-blender
-git lfs pull --include='data/**' --exclude=''
-```
+如果旧版仓库里已有完整材料，更新代码前先将材料复制到仓库外，更新后再将材料文件放回 `data/` 和 `artifacts/` 即可复用。
 
 文件清单与校验方法见[数据说明](data/README.zh-CN.md)。原始资料按原样公开，包含现场二维码；现有公开模型与视频仍为先前经过审查、脱敏的副本。原始素材的权利与代码许可分开，详见[数据与许可](docs/data-and-license.md)。
 
@@ -55,9 +51,9 @@ python3 tools/project.py smoke
 | [docs/](docs/tutorial.zh.md) | 上手教程、代码导读、案例预览与文件说明 |
 | [tools/](tools/project.py) | 环境检查、输入盘点、Blender 保存/编辑小测试 |
 | [scripts/](scripts/README.md) | 从项目中选出的空间分析、建模、对照、动画及导出参考代码 |
-| [artifacts/](docs/releases.md) | 原生工程、漫游视频、USDZ 与素材说明；大型文件通过 Git LFS 提供 |
+| [artifacts/](docs/releases.md) | 原生工程、漫游视频、USDZ 与素材说明；大型文件通过 Google Drive 提供 |
 | [tests/](tests/test_project.py) | 准备工具的轻量测试 |
-| [data/](data/README.zh-CN.md) | 通过 Git LFS 提供案例原始资料；额外的私人输入仍不提交 |
+| [data/](data/README.zh-CN.md) | 通过 Google Drive 提供案例原始资料；额外的私人输入仍不提交 |
 | `research/`、`output/` | 本地分析与生成文件，Git 默认忽略 |
 
 `scripts/` 记录的是这个空间的具体实现，部分代码包含场景对象名、区域坐标和历史中间文件依赖。阅读顺序与运行条件见[代码导读](docs/code-map.md)；用自己的资料时，由 Astra 参考这些方法生成适合当前空间的建模操作。
@@ -66,9 +62,9 @@ python3 tools/project.py smoke
 
 ![原生空间俯视图](docs/assets/plan.png)
 
-案例最终产物包括原生 `.blend`、可编辑漫游工程、85 秒视频和 USDZ 首版。代码、教程、预览图及大型模型和视频现已公开；大型文件通过 Git LFS 提供。文件清单见[案例文件说明](docs/releases.md)。
+案例最终产物包括原生 `.blend`、可编辑漫游工程、85 秒视频和 USDZ 首版。代码、教程、预览图及大型模型和视频现已公开；大型文件通过 Google Drive 提供。文件清单见[案例文件说明](docs/releases.md)。
 
-整套原始扫描及全景数据也通过 Git LFS 提供。历史测量结果、研究记录与中间检查点仍留在本地，因此精选脚本并不是开箱即用的完整复现流程。代码、提示词和原创文档采用 [PolyForm-Noncommercial-1.0.0](LICENSE)，原始资料与案例素材的权利单独说明，见[数据与许可](docs/data-and-license.md)。
+整套原始扫描及全景数据也通过 Google Drive 提供。历史测量结果、研究记录与中间检查点仍留在本地，因此精选脚本并不是开箱即用的完整复现流程。代码、提示词和原创文档采用 [PolyForm-Noncommercial-1.0.0](LICENSE)，原始资料与案例素材的权利单独说明，见[数据与许可](docs/data-and-license.md)。
 
 ## 开发与贡献
 

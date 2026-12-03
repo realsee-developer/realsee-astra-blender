@@ -18,16 +18,7 @@ To see the original space, open the [official Realsee online tour](https://reals
 
 You can follow along with this case or model a space you have captured yourself.
 
-**Use this case.** The [original case inputs](../data/README.md) are available through Git LFS: 396 files, about 5.66 GiB, including models, textures, point clouds, panoramas, and CAD. Install [Git LFS](https://git-lfs.com/), then download the source data:
-
-```sh
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/realsee-developer/realsee-astra-blender.git
-cd realsee-astra-blender
-git lfs install --local
-git lfs pull --include='data/**' --exclude=''
-```
-
-The files will be in `data/`, ready for step 2. If you already cloned the repository, run the last two commands from its root. The [data guide](../data/README.md) also explains how to download a smaller starting set. Fetch the actual LFS files before modeling; the small text pointers in a source checkout are not usable inputs.
+**Use this case.** Download the models, textures, point clouds, panoramas, and CAD from [Google Drive](https://drive.google.com/drive/folders/1AHX8_XIdZ0X1Z1Ql3zusujL-4w3PJvfG). The full dataset contains 396 files (5.66 GiB). Extract the files into the project’s `data/` directory and preserve their folder structure. The [data guide](../data/README.md) explains how to start with a subset and verify the download.
 
 **Use your own space.** Download its additional outputs from Realsee:
 

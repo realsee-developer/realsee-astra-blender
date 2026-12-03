@@ -6,24 +6,9 @@
 
 ## 下载
 
-安装 Git LFS，然后克隆仓库，避免自动下载所有大文件成果：
+打开 [Google Drive 原始资料文件夹](https://drive.google.com/drive/folders/1AHX8_XIdZ0X1Z1Ql3zusujL-4w3PJvfG)，可整夹下载，也可只选需要的文件。把下载的压缩包解压到项目中，合并到已有的 `data/` 目录。完成后，CAD 文件应位于 `data/cad.dwg`，全景图应位于 `data/panorama/`。
 
-```sh
-git lfs install
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/realsee-developer/realsee-astra-blender.git
-cd realsee-astra-blender
-git lfs pull --include="data/**" --exclude=""
-```
-
-已有本地仓库时，在仓库根目录执行最后一条命令即可。GitHub 源码 ZIP 可能只有 LFS 指针，应使用 Git LFS 获取真实数据。完整原始数据工作副本约占 5.66 GiB，本地 LFS 缓存还需额外磁盘空间；不同模型导出目录中的相同内容会被 LFS 去重。
-
-也可以先只下载 CAD、一种带贴图模型及全景图：
-
-```sh
-git lfs pull --include="data/cad.dwg,data/cad.dxf,data/model/obj-high-resolution-model/**,data/panorama/**" --exclude=""
-```
-
-建模需要时再补点云、六面图、RAW 或其他格式。模型与它引用的贴图需一起保留。自己的数据建议放入另一个项目；替换案例输入前先保留独立副本。
+建议先取 `cad.dwg`、`cad.dxf`、`model/obj-high-resolution-model/` 和 `panorama/`。模型和贴图一起下载，保留相对路径。需要更多细节时，再补点云、六面图或 RAW。自己的数据请放入单独的项目。
 
 ## 文件内容
 
