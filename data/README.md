@@ -6,24 +6,9 @@ These are the original Realsee exports used by the [editable Blender space proje
 
 ## Download
 
-Install Git LFS, then clone without automatically downloading every large artifact:
+Open the [source data folder on Google Drive](https://drive.google.com/drive/folders/1AHX8_XIdZ0X1Z1Ql3zusujL-4w3PJvfG). Download the folder or select individual files. Extract any ZIPs and merge the contents into the project's existing `data/` directory. The CAD file should be at `data/cad.dwg` and the panoramas under `data/panorama/`.
 
-```sh
-git lfs install
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/realsee-developer/realsee-astra-blender.git
-cd realsee-astra-blender
-git lfs pull --include="data/**" --exclude=""
-```
-
-In an existing checkout, run the last command from the repository root. GitHub's source ZIP may contain LFS pointer files; use Git LFS to obtain the actual inputs. The full source-data checkout uses about 5.66 GiB, with additional disk space for the local LFS cache. LFS deduplicates identical content across model export folders.
-
-To begin with a smaller set, download CAD, one textured mesh format, and the panoramas:
-
-```sh
-git lfs pull --include="data/cad.dwg,data/cad.dxf,data/model/obj-high-resolution-model/**,data/panorama/**" --exclude=""
-```
-
-Add point clouds, cube faces, RAW, or other formats when the modeling task needs them. Keep models and their referenced textures together. Put your own datasets in a separate project or preserve a separate copy before replacing any case inputs.
+For a smaller starting set, download `cad.dwg`, `cad.dxf`, `model/obj-high-resolution-model/`, and `panorama/`. Keep models and their textures together with their relative paths intact. Add point clouds, cube faces, or RAW when needed. Keep your own data in a separate project.
 
 ## Contents
 

@@ -2,14 +2,9 @@
 
 [简体中文](quickstart.zh.md) | English
 
-Start with the [provided case inputs](../data/README.md), or put your own Realsee exports in a separate project's `data/` folder. For the provided case, install Git LFS and run these commands from the cloned repository root before sending the prompt:
+Download the case inputs from [Google Drive](https://drive.google.com/drive/folders/1AHX8_XIdZ0X1Z1Ql3zusujL-4w3PJvfG) and extract them into the project’s `data/` directory as described in the [data guide](../data/README.md). You can also use your own Realsee exports in a separate project.
 
-```sh
-git lfs install --local
-git lfs pull --include='data/**' --exclude=''
-```
-
-Fetch the actual files first: LFS pointers are small text files, not modeling inputs. Open the project in an Astra session that can access local files and run Blender, then send the prompt below. CAD, point clouds, panoramas, and textured scans serve different purposes; keep the downloaded folder structure intact.
+Open the project in an Astra session that can access local files and run Blender, then send the prompt below. CAD, point clouds, panoramas, and textured scans serve different purposes; keep the downloaded folder structure intact.
 
 ```text
 Use the current project directory as PROJECT_ROOT. Inspect the Realsee exports in data/ and discover the Blender executable installed locally.

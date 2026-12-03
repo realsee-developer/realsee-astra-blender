@@ -9,11 +9,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          lfs: false
       - name: Test preparation helpers
         run: python3 -m unittest discover -s tests -v
-      - name: Fetch the two browser media files
-        run: git lfs pull --include="artifacts/reconstruction_web.glb,artifacts/reconstruction_roaming.mp4" --exclude=""
       - name: Check public files and links
         run: python3 tools/check_public_tree.py
       - name: Install website dependency
