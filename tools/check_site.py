@@ -69,6 +69,10 @@ def main():
     pages = {path: Page(path.read_text(encoding="utf-8")) for path in ROOT.rglob("*.html")}
     if len(pages) != 23:
         raise SystemExit(f"Expected 22 bilingual pages and 1 redirect; found {len(pages)}. Run tools/build_site.py first.")
+    project = Path(__file__).resolve().parents[1]
+    data_url = json.loads((project / "data/manifest.json").read_text(encoding="utf-8"))["download_folder"]
+    artifacts = json.loads((project / "artifacts/manifest.json").read_text(encoding="utf-8"))
+    artifact_urls = {f"https://drive.google.com/file/d/{entry['drive_id']}/view" for entry in artifacts["assets"]}
     errors = []
     assets = {"assets/style.css", "assets/overview.jpg", "assets/plan.png", "assets/source-comparison.jpg",
               "assets/scene-viewer.js", "assets/DRACO_LICENSE.txt", "assets/reconstruction_web.glb", "assets/reconstruction_roaming.mp4"}
@@ -93,6 +97,10 @@ def main():
         if page.language != expected_language or page.headings != 1:
             errors.append(f"{name}: incorrect language or H1 count")
         lang = "zh" if expected_language == "zh-CN" else "en"
+        if name in {"index.html", "zh/index.html", f"{lang}/source-data.html"} and data_url not in page.links:
+            errors.append(f"{name}: missing the public source data folder")
+        if name == f"{lang}/releases.html" and not artifact_urls.issubset(page.links):
+            errors.append(f"{name}: missing a public artifact download")
         if name in {"index.html", "zh/index.html"}:
             source_page = ROOT / lang / "source-data.html"
             if source_page not in pages or not any(

@@ -18,16 +18,7 @@
 
 可以直接用本次案例跟着做，也可以重建自己拍摄的空间。
 
-**使用本次案例。** [案例原始数据](../data/README.zh-CN.md)已通过 Git LFS 提供，共 396 个文件，约 5.66 GiB，包含模型、贴图、点云、全景图和 CAD。安装 [Git LFS](https://git-lfs.com/) 后，下载原始资料：
-
-```sh
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/realsee-developer/realsee-astra-blender.git
-cd realsee-astra-blender
-git lfs install --local
-git lfs pull --include='data/**' --exclude=''
-```
-
-下载完成后，资料就在 `data/` 中，可以继续第 2 步。已经克隆过仓库的话，在仓库根目录执行最后两条命令即可。[数据说明](../data/README.zh-CN.md)也提供了先下载一部分资料的方式。建模前要先拉取 LFS 实际文件；源码检出中的小文本指针不能用作建模输入。
+**使用本次案例。** 从 [Google Drive](https://drive.google.com/drive/folders/1AHX8_XIdZ0X1Z1Ql3zusujL-4w3PJvfG) 下载本案例的模型、贴图、点云、全景图和 CAD。完整资料共 396 个文件，约 5.66 GiB。解压后将内容合并到项目的 `data/`，保留原目录结构。按需下载和校验方法见[数据说明](../data/README.zh-CN.md)。
 
 **使用自己的空间。** 从 Realsee 下载这个项目的附加产物：
 

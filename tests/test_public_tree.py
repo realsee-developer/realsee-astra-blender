@@ -1,4 +1,4 @@
-"""LFS checks work with both fetched binaries and pointer-only CI checkouts."""
+"""Check the published manifest for empty, partial, and corrupt downloads."""
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -11,50 +11,23 @@ public_tree = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(public_tree)
 
 
-def pointer_for(content):
-    return ("version https://git-lfs.github.com/spec/v1\n"
-            f"oid sha256:{hashlib.sha256(content).hexdigest()}\n"
-            f"size {len(content)}\n").encode()
-
-
-class LfsTests(unittest.TestCase):
-    def test_binary_and_pointer_checkout(self):
-        content = b"synthetic scene bytes"
-        pointer = pointer_for(content)
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "scene.blend"
-            for working in (content, pointer):
-                path.write_bytes(working)
-                public_tree.check_lfs_content(path, pointer)
-
-    def test_corruption_and_raw_git_blob_are_rejected(self):
+class ManifestTests(unittest.TestCase):
+    def test_download_is_optional_but_must_match_when_present(self):
         content = b"scene"
+        digest = hashlib.sha256(content).hexdigest()
+        entries = [{"file": "scene.blend", "sha256": digest, "bytes": len(content)}]
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "scene.blend"
+            root = Path(directory)
+            sums = root / "SHA256SUMS"
+            sums.write_text(f"{digest}  scene.blend\n")
+            path = root / "scene.blend"
+            public_tree.check_manifest(root, entries, "file", root)
+            path.write_bytes(content)
+            public_tree.check_manifest(root, entries, "file", root)
             path.write_bytes(b"Scene")
-            with self.assertRaisesRegex(ValueError, "SHA256"):
-                public_tree.check_lfs_content(path, pointer_for(content))
-            with self.assertRaisesRegex(ValueError, "index must contain"):
-                public_tree.check_lfs_content(path, content)
-
-    def test_published_source_requires_manifest_identity(self):
-        content = b"authorized original source"
-        name = "data/panorama/1.jpg"
-        entries = {name: {"sha256": hashlib.sha256(content).hexdigest(),
-                          "bytes": len(content)}}
-        public_tree.check_data_pointer(name, pointer_for(content), entries)
-        with self.assertRaisesRegex(ValueError, "not in the published"):
-            public_tree.check_data_pointer("data/private.jpg", pointer_for(content), entries)
-        with self.assertRaisesRegex(ValueError, "differs from"):
-            public_tree.check_data_pointer(name, pointer_for(b"other source"), entries)
-
-    def test_mismatched_pointer_is_rejected(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "scene.blend"
-            path.write_bytes(pointer_for(b"different"))
-            with self.assertRaisesRegex(ValueError, "pointer differs"):
-                public_tree.check_lfs_content(path, pointer_for(b"expected"))
-
-
-if __name__ == "__main__":
-    unittest.main()
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                public_tree.check_manifest(root, entries, "file", root)
+            path.write_bytes(content)
+            sums.write_text("")
+            with self.assertRaisesRegex(ValueError, "SHA256SUMS"):
+                public_tree.check_manifest(root, entries, "file", root)

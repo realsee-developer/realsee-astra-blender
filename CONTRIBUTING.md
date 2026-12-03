@@ -7,7 +7,7 @@
 - 新的通用准备功能放进 `tools/`，测试放进 `tests/`。
 - `scripts/` 是案例代码，按其说明提供场景数据后再运行。不要把它的 `test_*.py` 历史检查当作自动单元测试集。
 - 代码用项目相对路径；通过 PATH 或显式参数发现 Blender，不写个人机器目录。
-- 保留 `data/` 中已公开的案例原始资料及其目录结构，见[数据说明](data/README.zh-CN.md)。其他使用者的私人输入仍不提交，除非明确授权并经过公开审查。不提交私人输入、输出模型、逐帧渲染、虚拟环境或访问凭据。预览图放 `docs/assets/`；经审查的公开成果放 `artifacts/`，同时更新 `.gitignore` 的文件清单，并使用 Git LFS。
+- 保留 `data/` 中已公开的案例原始资料及其目录结构，见[数据说明](data/README.zh-CN.md)。其他使用者的私人输入仍不提交，除非明确授权并经过公开审查。不提交私人输入、输出模型、逐帧渲染、虚拟环境或访问凭据。预览图放 `docs/assets/`；将经审查的公开成果上传至 Google Drive，并更新 `artifacts/` 中的清单、校验和及中英文下载链接。
 - 本仓库对 `scripts/` 采用公开清单。新增案例脚本时，同时更新 `.gitignore` 与 `scripts/README.md`。
 
 提交前运行：
@@ -23,13 +23,12 @@ python3 tools/check_public_tree.py
 
 文档的中文、英文版本放在一起；修改内容时同步更新对应译文。GitHub Pages 直接使用这些 Markdown 文件，页面映射和首页文案在 [tools/build_site.py](tools/build_site.py)，样式在 [site/style.css](site/style.css)。
 
-安装 Node.js、npm 和 Git LFS 后，在仓库根目录构建并预览（macOS/Linux）：
+安装 Node.js 和 npm 后，在仓库根目录构建并预览（macOS/Linux）：
 
 ```sh
 python3 -m venv .venv-site
 .venv-site/bin/python -m pip install -r requirements-site.txt
 npm ci --prefix site --ignore-scripts
-git lfs pull --include="artifacts/reconstruction_web.glb,artifacts/reconstruction_roaming.mp4" --exclude=""
 .venv-site/bin/python tools/build_site.py
 python3 tools/check_site.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory output/site
@@ -37,7 +36,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory output/site
 
 然后打开 `http://127.0.0.1:8000/`。Windows 下将 `.venv-site/bin/python` 换成 `.venv-site/Scripts/python.exe`。
 
-生成内容在 `output/site/`，每次构建会重新生成这个目录。构建器复制三张公开预览图、网页 GLB、漫游 MP4、样式、查看器代码及所需的 Three.js 运行文件。站点检查覆盖链接、语言切换、嵌入媒体和教程的地区入口；原始资料、完整 Blender 工程和 USDZ 不进入网站包。
+生成内容在 `output/site/`，每次构建会重新生成这个目录。构建器从 Google Drive 获取缺少的网页 GLB 和漫游 MP4，并核对 SHA-256。它复制三张公开预览图、网页 GLB、漫游 MP4、样式、查看器代码及所需的 Three.js 运行文件。站点检查覆盖链接、语言切换、嵌入媒体和教程的地区入口；原始资料、完整 Blender 工程和 USDZ 不进入网站包。
 
 英文指南面向海外读者（`www.realsee.ai`），简体中文指南面向国内读者（`www.realsee.com`）。UTM 统一使用 `utm_source=realsee-astra-blender`、`utm_medium=referral`、`utm_campaign=editable-space`，通过 `utm_content` 区分语言和入口，例如 `zh-tutorial-model`。
 

@@ -2,7 +2,7 @@
 
 [简体中文](code-map.md) | English
 
-The public selection contains 60 Python scripts and one route JSON file. It includes early examples of building the space and their local import dependencies, alongside examples of source inspection, comparison, editing checks, and extensions. Original scans and photographs are available through Git LFS in [data/](../data/README.md). Historical measurements, research records, and checkpoints remain local; this selection is not a complete, turnkey reproduction pipeline. See the [script guide](../scripts/README.en.md) for detailed inputs.
+The public selection contains 60 Python scripts and one route JSON file. It includes early examples of building the space and their local import dependencies, alongside examples of source inspection, comparison, editing checks, and extensions. Original scans and photographs are available through Google Drive as described in [data/](../data/README.md). Historical measurements, research records, and checkpoints remain local; this selection is not a complete, turnkey reproduction pipeline. See the [script guide](../scripts/README.en.md) for detailed inputs.
 
 ```text
 Your Realsee exports

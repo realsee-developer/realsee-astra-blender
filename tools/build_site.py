@@ -1,12 +1,18 @@
 """Build the bilingual site with embedded tours, media, and a Three.js viewer."""
 from html import escape
+from http.client import IncompleteRead
 import hashlib
 import json
 from pathlib import Path
 import posixpath
 import re
 import shutil
+from tempfile import TemporaryDirectory
+from time import sleep
+from urllib.request import urlopen
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
+
+from check_public_tree import verify_file
 
 import markdown
 from markdown.extensions import Extension
@@ -152,6 +158,7 @@ def frame(lang, page, title, body, counterpart, description, is_home=False):
 def build_home(lang):
     zh = lang == "zh"
     page = home(lang)
+    source_data_url = json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))["download_folder"]
     url = lambda target: escape(relative(target, page), quote=True)
     copy = {
         "title": "把真实空间，变成可以编辑的 Blender 模型。" if zh else "A real space. An editable Blender scene.",
@@ -186,7 +193,7 @@ def build_home(lang):
   <div class="hero-copy">
     <p class="eyebrow">A SPACE, REBUILT WITH AI</p>
     <h1>{copy['title']}</h1><p class="lead">{copy['lead']}</p>
-    <div class="actions"><a class="button" href="#tutorial">{copy['read']}</a><a class="button secondary" href="{url(f'{lang}/source-data.html')}">{'下载原始数据' if zh else 'Download source data'}</a><a class="button secondary" href="#original-space">{copy['tour']}</a><a class="button secondary" href="#walkthrough">{'播放漫游视频' if zh else 'Watch the walkthrough'}</a></div>
+    <div class="actions"><a class="button" href="#tutorial">{copy['read']}</a><a class="button secondary" href="{escape(source_data_url, quote=True)}">{'下载原始数据' if zh else 'Download source data'}</a><a class="button secondary" href="#original-space">{copy['tour']}</a><a class="button secondary" href="#walkthrough">{'播放漫游视频' if zh else 'Watch the walkthrough'}</a></div>
     <p class="media-note">{'本案例原始资料已公开 · 396 个文件 · 5.66 GiB · 支持按需下载' if zh else 'Original case inputs available · 396 files · 5.66 GiB · Download only what you need'}</p>
   </div>
 </section>
@@ -244,6 +251,36 @@ def build_document(doc, lang):
                  "Build an editable Blender space with Realsee exports and GPT-6 Astra.")
 
 
+def download_media(entry, destination):
+    url = f"https://drive.usercontent.google.com/download?export=download&confirm=t&id={entry['drive_id']}"
+    for attempt in range(3):
+        try:
+            with urlopen(url, timeout=120) as response, destination.open("wb") as out:
+                shutil.copyfileobj(response, out)
+            verify_file(destination, entry)
+            return
+        except (OSError, IncompleteRead, ValueError):
+            if attempt == 2:
+                raise
+            sleep(2 ** attempt)
+
+
+def copy_site_media():
+    assets = json.loads((ROOT / "artifacts/manifest.json").read_text(encoding="utf-8"))["assets"]
+    records = {entry["file"]: entry for entry in assets}
+    for source, target in MEDIA.items():
+        path = ROOT / source
+        entry = records[path.name]
+        if path.is_file():
+            verify_file(path, entry)
+        else:
+            with TemporaryDirectory(dir=path.parent) as directory:
+                temporary = Path(directory) / path.name
+                download_media(entry, temporary)
+                temporary.replace(path)
+        shutil.copyfile(path, OUTPUT / target)
+
+
 def main():
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
@@ -253,11 +290,7 @@ def main():
     shutil.copyfile(ROOT / "site/style.css", OUTPUT / "assets/style.css")
     shutil.copyfile(ROOT / "site/scene-viewer.js", OUTPUT / "assets/scene-viewer.js")
     shutil.copyfile(ROOT / "site/DRACO_LICENSE.txt", OUTPUT / "assets/DRACO_LICENSE.txt")
-    for source, target in MEDIA.items():
-        with (ROOT / source).open("rb") as media:
-            if media.read(64).startswith(b"version https://git-lfs.github.com/spec/v1"):
-                raise ValueError(f"{source} is an LFS pointer. Fetch the web preview and video with git lfs pull before building.")
-        shutil.copyfile(ROOT / source, OUTPUT / target)
+    copy_site_media()
     for name in THREE_FILES:
         target = OUTPUT / "vendor/three" / name
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -9,39 +9,30 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def parse_lfs_pointer(content: bytes):
-    match = re.fullmatch(
-        rb"version https://git-lfs.github.com/spec/v1\n"
-        rb"oid sha256:([0-9a-f]{64})\nsize ([0-9]+)\n", content)
-    return (match[1].decode(), int(match[2])) if match else None
-
-
-def check_lfs_content(path: Path, pointer: bytes) -> None:
-    expected = parse_lfs_pointer(pointer)
-    if expected is None:
-        raise ValueError("Git index must contain an LFS pointer, not the binary")
-    with path.open("rb") as stream:
-        head = stream.read(1024)
-        working_pointer = parse_lfs_pointer(head)
-        if working_pointer is not None:
-            if working_pointer != expected:
-                raise ValueError("working-tree pointer differs from Git index")
-            return
-        if path.stat().st_size != expected[1]:
-            raise ValueError("LFS binary size differs from Git pointer")
-        digest = hashlib.sha256(head)
-        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+def verify_file(path: Path, entry: dict) -> None:
+    if path.stat().st_size != entry["bytes"]:
+        raise ValueError(f"{path.name}: size differs from the published manifest")
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(8 * 1024 * 1024), b""):
             digest.update(chunk)
-        if digest.hexdigest() != expected[0]:
-            raise ValueError("LFS binary SHA256 differs from Git pointer")
+    if digest.hexdigest() != entry["sha256"]:
+        raise ValueError(f"{path.name}: SHA-256 differs from the published manifest")
 
 
-def check_data_pointer(name: str, pointer: bytes, entries: dict) -> None:
-    if name not in entries:
-        raise ValueError("source file is not in the published data manifest")
-    entry = entries[name]
-    if parse_lfs_pointer(pointer) != (entry["sha256"], entry["bytes"]):
-        raise ValueError("LFS pointer differs from the published data manifest")
+def check_manifest(directory: Path, entries: list, key: str, base: Path) -> None:
+    checksums = {}
+    for entry in entries:
+        name = entry[key]
+        path = base / name
+        if not path.resolve().is_relative_to(directory.resolve()) or name in checksums:
+            raise ValueError(f"{directory.name}: invalid or duplicate manifest path {name}")
+        checksums[name] = entry["sha256"]
+        if path.exists():
+            verify_file(path, entry)
+    lines = (directory / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    if sorted(lines) != sorted(f"{digest}  {name}" for name, digest in checksums.items()):
+        raise ValueError(f"{directory.name}: SHA256SUMS differs from the manifest")
 
 
 def main() -> None:
@@ -50,15 +41,13 @@ def main() -> None:
     names = sorted(set(result.decode().split("\0")) - {""})
     public = set(names)
     manifest = json.loads((ROOT / "data/manifest.json").read_text(encoding="utf-8"))
-    data_entries = {entry["path"]: entry for entry in manifest["files"]}
-    data_metadata = {"data/README.md", "data/README.zh-CN.md",
-                     "data/manifest.json", "data/SHA256SUMS"}
-    attributes = subprocess.check_output(
-        ["git", "check-attr", "-z", "filter", "--", *names], cwd=ROOT).decode().split("\0")
-    lfs = {attributes[i] for i in range(0, len(attributes) - 1, 3)
-           if attributes[i + 2] == "lfs"}
-    problems = [f"{name}: published source missing from Git"
-                for name in sorted(data_entries.keys() - public)]
+    artifacts = ROOT / "artifacts"
+    assets = json.loads((artifacts / "manifest.json").read_text(encoding="utf-8"))["assets"]
+    check_manifest(ROOT / "data", manifest["files"], "path", ROOT)
+    check_manifest(artifacts, assets, "file", artifacts)
+    metadata = {"data/README.md", "data/README.zh-CN.md", "data/manifest.json", "data/SHA256SUMS",
+                "artifacts/manifest.json", "artifacts/SHA256SUMS", "artifacts/NOTICE.txt"}
+    problems = []
     total = 0
     personal_path = re.compile(r"/(?:Users|home)/[^/\s]+/|[A-Za-z]:\\Users\\[^\\\s]+\\")
     secret = re.compile(r"AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|"
@@ -67,11 +56,9 @@ def main() -> None:
         path = ROOT / name
         if name.split("/")[0] in {"output", "research"}:
             problems.append(f"{name}: private/generated directory included")
-        if name.startswith("data/") and name not in data_metadata:
-            if name not in data_entries:
-                problems.append(f"{name}: source file is not in the published data manifest")
-            if name not in lfs:
-                problems.append(f"{name}: published source data must use Git LFS")
+        if name.startswith(("data/", "artifacts/")) and name not in metadata:
+            problems.append(f"{name}: share reviewed case files through Google Drive")
+            continue
         if path.is_symlink():
             problems.append(f"{name}: symlink in public files")
             continue
@@ -80,24 +67,8 @@ def main() -> None:
             continue
         size = path.stat().st_size
         total += size
-        if name in lfs:
-            staged_size = subprocess.run(
-                ["git", "cat-file", "-s", f":{name}"], cwd=ROOT,
-                capture_output=True, text=True)
-            if staged_size.returncode != 0:
-                problems.append(f"{name}: stage this LFS file to verify its pointer")
-            elif int(staged_size.stdout) > 1024:
-                problems.append(f"{name}: binary in Git index; re-add after enabling LFS")
-            else:
-                pointer = subprocess.check_output(["git", "show", f":{name}"], cwd=ROOT)
-                try:
-                    if name.startswith("data/"):
-                        check_data_pointer(name, pointer, data_entries)
-                    check_lfs_content(path, pointer)
-                except ValueError as error:
-                    problems.append(f"{name}: {error}")
-        elif size > 50 * 1024 * 1024:
-            problems.append(f"{name}: files over 50 MiB must use Git LFS")
+        if size > 50 * 1024 * 1024:
+            problems.append(f"{name}: files over 50 MiB must be hosted outside Git")
         if path.suffix not in {".md", ".txt", ".py", ".json", ".yml", ".yaml"}:
             continue
         text = path.read_text(encoding="utf-8")
@@ -124,7 +95,7 @@ def main() -> None:
     if problems:
         raise SystemExit("\n".join(problems))
     print(f"Public tree OK: {len(names)} files, {total / 1024 / 1024:.2f} MiB")
-    print(f"{len(lfs)} LFS pointers checked against the index and working files.")
+    print("Published manifests, checksums and present case downloads verified.")
     print("Python syntax, local Markdown links, size and basic credential/path checks passed.")
 
 
